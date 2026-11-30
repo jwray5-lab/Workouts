@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Upper Hand">
+<meta name="theme-color" content="#0f1115">
+<title>Upper Hand</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1115'/%3E%3Cpath d='M30 26v30a20 20 0 0 0 40 0V26' fill='none' stroke='%23ff6b2c' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M22 78h56' stroke='%23f2f2f2' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#181b22; --panel2:#20242d; --line:#2b303b;
+    --text:#f2f2f2; --muted:#9aa1ad; --accent:#ff6b2c; --accent2:#ffb02c; --good:#3ecf8e;
+    --r:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px}
+  body{padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+  header{padding:18px 18px 8px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{width:34px;height:34px}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.5px;font-weight:800}
+  .brand h1 span{color:var(--accent)}
+  .iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;
+    padding:8px 12px;font-size:14px;font-weight:600}
+  .tabs{display:flex;gap:8px;padding:8px 18px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+  .tab{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:12px;
+    padding:10px 6px;font-weight:700;font-size:14px;text-align:center;position:relative}
+  .tab small{display:block;font-weight:500;font-size:11px;margin-top:2px}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#111}
+  .tab .next{position:absolute;top:-7px;right:-4px;background:var(--accent2);color:#111;font-size:10px;
+    font-weight:800;border-radius:8px;padding:2px 6px}
+  main{padding:8px 18px}
+  .dayhead{margin:10px 0 14px}
+  .dayhead h2{margin:0;font-size:20px}
+  .dayhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{height:6px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:10px}
+  .progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+  .card.done{border-color:var(--good)}
+  .chead{padding:14px 14px 10px;display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 30px;height:30px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;
+    font-weight:800;color:var(--accent)}
+  .card.done .num{background:var(--good);color:#111}
+  .ctitle{flex:1}
+  .ctitle h3{margin:0;font-size:17px;line-height:1.25}
+  .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--accent2);background:rgba(255,176,44,.12);
+    border-radius:6px;padding:2px 6px;margin-top:6px}
+  .row-actions{display:flex;gap:8px;padding:0 14px 10px}
+  .chip{flex:1;text-align:center;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:9px;font-size:13px;font-weight:600;text-decoration:none}
+  .howto{display:none;padding:2px 16px 12px 16px;border-top:1px solid var(--line);background:#14171d}
+  .howto.open{display:block}
+  .howto ol{margin:10px 0 0;padding-left:20px}
+  .howto li{margin:0 0 8px;line-height:1.4;font-size:14.5px;color:#d9dce2}
+  .sets{padding:4px 14px 14px}
+  .set{display:grid;grid-template-columns:34px 1fr 1fr 48px;gap:8px;align-items:center;margin-top:8px}
+  .set .sn{color:var(--muted);font-weight:700;font-size:13px;text-align:center}
+  .set label{position:relative}
+  .set input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:11px 34px 11px 10px;font-size:16px;font-weight:600;-webkit-appearance:none}
+  .set input:focus{outline:none;border-color:var(--accent)}
+  .set label span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+  .check{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    font-size:20px;font-weight:800}
+  .set.ok .check{background:var(--good);border-color:var(--good);color:#111}
+  .last{color:var(--muted);font-size:12px;margin-top:8px}
+  .finish{width:100%;background:var(--accent);color:#111;border:0;border-radius:var(--r);padding:16px;
+    font-size:17px;font-weight:800;margin:6px 0 20px}
+  .timer{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;
+    display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:10}
+  .timer .t{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:78px}
+  .timer .lbl{flex:1;color:var(--muted);font-size:13px;line-height:1.3}
+  .timer.running{border-color:var(--accent)}
+  .timer.running .t{color:var(--accent)}
+  .timer.zero .t{color:var(--good)}
+  .tb{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;
+    font-weight:700;font-size:14px}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;align-items:flex-end}
+  .sheet.open{display:flex}
+  .sheet .inner{background:var(--bg);width:100%;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;
+    padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .sheet h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .hist{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .hist b{display:block}
+  .hist .meta{margin-top:4px}
+  .hist details summary{color:var(--accent2);font-size:13px;margin-top:6px}
+  .hist ul{margin:6px 0 0;padding-left:18px;color:#d9dce2;font-size:13px}
+  .info{color:var(--muted);font-size:14px;line-height:1.5}
+  .info p{margin:0 0 10px}
+  .danger{color:#ff6b6b;background:transparent;border:1px solid #5a2a2a;border-radius:10px;padding:10px;width:100%;
+    font-weight:700;margin-top:8px}
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-120px);
+    background:var(--good);color:#111;font-weight:800;padding:10px 16px;border-radius:12px;transition:transform .3s;z-index:30}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#181b22"/><path d="M30 26v30a20 20 0 0 0 40 0V26" fill="none" stroke="#ff6b2c" stroke-width="12" stroke-linecap="round"/><path d="M22 78h56" stroke="#f2f2f2" stroke-width="8" stroke-linecap="round"/></svg>
+    <h1>UPPER <span>HAND</span></h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="iconbtn" id="infoBtn">Guide</button>
+    <button class="iconbtn" id="histBtn">History</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<div class="timer" id="timer">
+  <div class="t" id="tval">0:00</div>
+  <div class="lbl" id="tlbl">Rest timer<br>Starts on ✓</div>
+  <button class="tb" id="tminus">-15</button>
+  <button class="tb" id="tplus">+15</button>
+  <button class="tb" id="tstop">Stop</button>
+</div>
+
+<div class="sheet" id="histSheet"><div class="inner">
+  <h2>History <button class="iconbtn" data-close>Close</button></h2>
+  <div id="histList"></div>
+  <button class="danger" id="clearBtn">Clear all history</button>
+</div></div>
+
+<div class="sheet" id="infoSheet"><div class="inner">
+  <h2>How to run it <button class="iconbtn" data-close>Close</button></h2>
+  <div class="info">
+    <p><b>Schedule:</b> three upper-body days a week, for example Monday, Wednesday and Friday. The app marks the day that's up next.</p>
+    <p><b>Rest:</b> 90 seconds on the first two moves of each day, 60 seconds on the rest. The timer starts on its own when you check off a set.</p>
+    <p><b>Progression:</b> when you hit the top of the rep range on every set, add a rep or slow the lowering before adding weight. This matters most on moves where 50 lb dumbbells are your limit.</p>
+    <p><b>Logging:</b> type your weight and reps, then tap the check. Last session's numbers show under each exercise. Tap Finish Workout to save the session to History.</p>
+    <p><b>Videos:</b> each Video link opens a YouTube search for that exercise. Pick a clip from a coach or trainer channel and match it to the How-to steps.</p>
+    <p><b>Optional finisher (Day 2 or 3):</b> kettlebell farmer carry, 2 to 3 rounds of about 45 seconds.</p>
+    <p>Chest moves come from Dominique Williams' reel "Want A Bigger Chest? Try These."</p>
+  </div>
+</div></div>
+
+<div class="toast" id="toast">Workout saved</div>
+
+<script>
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+
+const PROGRAM = [
+ { name:"Day 1", sub:"Upper chest + back width", ex:[
+  {n:"Incline dumbbell press", sets:4, reps:"8–10", w:"40–50 lb", tag:"From the reel", v:"incline dumbbell press proper form", how:[
+   "Set the bench to about 30 degrees. Sit back with the dumbbells on your thighs, then kick them up to shoulder height as you lie back.",
+   "Press up and slightly in until your arms are straight over your upper chest.",
+   "Take 3 seconds to lower until your elbows are just below the bench. Keep your shoulder blades pinched and your feet flat."]},
+  {n:"Lat pulldown (cable) or pull-ups", sets:4, reps:"8–10", v:"lat pulldown proper form", how:[
+   "Grip the bar a little wider than shoulder width, palms facing away.",
+   "Lean back slightly, chest up, and pull the bar to your upper chest by driving your elbows down toward your ribs.",
+   "Control the bar back up until your arms are fully straight. Don't swing."]},
+  {n:"Heavy crush press", sets:3, reps:"10", w:"40–50 lb", tag:"From the reel", v:"dumbbell crush press form", how:[
+   "Lie flat holding the dumbbells together over your chest, palms facing each other.",
+   "Squeeze them into each other as hard as you can and keep them touching the whole set.",
+   "Lower slowly to your mid-chest, then press back up while still squeezing."]},
+  {n:"One-arm dumbbell row", sets:3, reps:"10 each side", v:"one arm dumbbell row proper form", how:[
+   "Put one knee and the same-side hand on the bench, back flat and parallel to the floor.",
+   "Pull the dumbbell toward your hip, keeping your elbow close to your side.",
+   "Squeeze your shoulder blade at the top, then lower until your arm is straight."]},
+  {n:"Dumbbell lateral raise", sets:3, reps:"12–15", w:"light", v:"dumbbell lateral raise proper form", how:[
+   "Stand tall with the dumbbells at your sides and a slight bend in your elbows.",
+   "Raise your arms out to the sides until they're level with your shoulders, leading with your elbows.",
+   "Lower over 2 to 3 seconds. Don't shrug or swing."]},
+  {n:"Cable face pull", sets:3, reps:"15", v:"cable face pull proper form", how:[
+   "Set a rope attachment at about forehead height.",
+   "Pull the rope toward your face, splitting the ends apart so your hands finish beside your ears.",
+   "Pause and squeeze your rear shoulders, then return slowly."]},
+  {n:"Hammer curl", sets:3, reps:"12", v:"dumbbell hammer curl proper form", how:[
+   "Stand with the dumbbells at your sides, palms facing in.",
+   "Curl up without turning your wrists, keeping your elbows pinned to your sides.",
+   "Lower all the way under control."]}
+ ]},
+ { name:"Day 2", sub:"Strength day", ex:[
+  {n:"Heavy flat dumbbell press", sets:4, reps:"8–10", w:"50 lb", tag:"From the reel", v:"flat dumbbell bench press proper form", how:[
+   "Lie flat with your feet planted and shoulder blades pinched together.",
+   "Start with the dumbbells over your chest. Lower until they're level with your chest, elbows at about 45 degrees from your body.",
+   "Pause 1 second at the bottom, then press up hard."]},
+  {n:"Barbell bent-over row", sets:4, reps:"8", v:"barbell bent over row proper form", how:[
+   "Hold the bar with an overhand grip, hands just outside your knees.",
+   "Hinge at the hips until your torso is about 45 degrees, back flat, knees slightly bent.",
+   "Pull the bar to your lower ribs, squeeze your back, then lower under control. Don't let your back round."]},
+  {n:"Seated dumbbell shoulder press", sets:3, reps:"8–10", v:"seated dumbbell shoulder press proper form", how:[
+   "Set the bench upright or nearly upright and sit with your back flat against it.",
+   "Start with the dumbbells at shoulder height, palms facing forward.",
+   "Press overhead until your arms are straight, then lower back to ear level. Don't arch your lower back."]},
+  {n:"Dumbbell fly", sets:3, reps:"12", w:"20–30 lb", tag:"From the reel", v:"dumbbell chest fly proper form", how:[
+   "Lie flat with the dumbbells over your chest, palms facing each other, elbows slightly bent.",
+   "Open your arms out wide in an arc, like hugging a big tree, until you feel a stretch across your chest.",
+   "Stop when your upper arms are level with the bench, then squeeze back up along the same arc."]},
+  {n:"Cable straight-arm pulldown", sets:3, reps:"12", v:"cable straight arm pulldown proper form", how:[
+   "Set a straight bar or rope at the top of the pulley. Step back and hinge forward slightly.",
+   "Keeping your arms straight, sweep the bar down to your thighs using your lats.",
+   "Let it rise back to about eye level under control."]},
+  {n:"Cable triceps pushdown", sets:3, reps:"12", v:"cable tricep pushdown proper form", how:[
+   "Use a rope or bar at the top pulley. Stand tall with your elbows pinned to your sides.",
+   "Push down until your arms are fully straight, then squeeze your triceps.",
+   "Let the handle rise to about chest height without your elbows moving forward."]},
+  {n:"Barbell curl", sets:3, reps:"10", v:"barbell curl proper form", how:[
+   "Hold the bar with an underhand grip, shoulder width.",
+   "Curl it up toward your shoulders, keeping your elbows at your sides and your body still.",
+   "Lower slowly until your arms are straight."]}
+ ]},
+ { name:"Day 3", sub:"Middle chest + back thickness", ex:[
+  {n:"Wide-elbow flat press", sets:3, reps:"10–12", w:"30–40 lb", tag:"From the reel", v:"wide grip dumbbell press chest form", how:[
+   "Lie flat and hold the dumbbells with palms facing forward.",
+   "Let your elbows flare out wider than a normal press, about 60 to 75 degrees from your body.",
+   "Lower to a deep chest stretch, then press up and slightly in. Stop the set if your shoulders pinch."]},
+  {n:"Chest-supported dumbbell row", sets:4, reps:"10", v:"chest supported dumbbell row form", how:[
+   "Set the bench to about 30 to 45 degrees and lie face down with your chest on the pad.",
+   "Let the dumbbells hang straight down, then row them toward your hips.",
+   "Squeeze your shoulder blades together at the top, then lower all the way."]},
+  {n:"Arnold press", sets:3, reps:"10", v:"arnold press proper form", how:[
+   "Sit upright holding the dumbbells in front of your shoulders, palms facing you.",
+   "As you press up, rotate your palms so they face forward at the top.",
+   "Reverse the rotation on the way down."]},
+  {n:"Light squeeze press finisher", sets:2, reps:"15–20", w:"20–25 lb", tag:"From the reel", v:"dumbbell squeeze press form", how:[
+   "Same setup as the crush press, with lighter dumbbells held together over your chest.",
+   "Keep them touching and move slowly for the full set.",
+   "Squeeze hard at the top of each rep."]},
+  {n:"Rear-delt fly (dumbbell or cable)", sets:3, reps:"15", w:"light", v:"rear delt fly proper form", how:[
+   "Hinge forward with a flat back, or lie face down on the incline bench.",
+   "With a slight bend in your elbows, raise your arms out to the sides until they're level with your shoulders.",
+   "Squeeze the backs of your shoulders, then lower slowly."]},
+  {n:"Overhead triceps extension", sets:3, reps:"12", v:"overhead tricep extension proper form", how:[
+   "Hold one dumbbell with both hands overhead, or face away from a low cable with a rope.",
+   "Keep your elbows pointing forward and close to your head as you lower the weight behind your head.",
+   "Straighten your arms fully at the top."]},
+  {n:"Incline dumbbell curl", sets:3, reps:"12", v:"incline dumbbell curl proper form", how:[
+   "Set the bench to about 45 degrees and lie back with your arms hanging straight down.",
+   "Curl up without letting your elbows drift forward.",
+   "Lower all the way to a full stretch."]}
+ ]}
+];
+
+/* ---------- storage (safe) ---------- */
+const KEY = "upperhand.v1";
+let mem = {history:[], draft:{}, lastDay:null};
+function load(){ try{ const s = localStorage.getItem(KEY); if(s) mem = Object.assign(mem, JSON.parse(s)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+load();
+
+function nextDayIndex(){
+  if(mem.lastDay === null || mem.lastDay === undefined) return 0;
+  return (mem.lastDay + 1) % PROGRAM.length;
+}
+let cur = nextDayIndex();
+
+function lastFor(dayIdx, exName){
+  for(let i = mem.history.length - 1; i >= 0; i--){
+    const h = mem.history[i];
+    const e = h.ex.find(x => x.n === exName);
+    if(e && e.sets.some(s => s.w || s.r)) return {date:h.date, sets:e.sets};
+  }
+  return null;
+}
+function draftKey(d,e,s){ return d+"-"+e+"-"+s; }
+
+/* ---------- render ---------- */
+function renderTabs(){
+  const nx = nextDayIndex();
+  document.getElementById("tabs").innerHTML = PROGRAM.map((d,i) =>
+    `<button class="tab ${i===cur?'active':''}" data-day="${i}">${d.name}<small>${d.sub.split(" + ")[0]}</small>${i===nx?'<span class="next">NEXT</span>':''}</button>`
+  ).join("");
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function render(){
+  renderTabs();
+  const d = PROGRAM[cur];
+  let html = `<div class="dayhead"><h2>${d.name}: ${d.sub}</h2><p>${d.ex.length} exercises · about 50 minutes</p><div class="progress"><div id="prog"></div></div></div>`;
+  d.ex.forEach((e, ei) => {
+    const last = lastFor(cur, e.n);
+    let sets = "";
+    for(let s = 0; s < e.sets; s++){
+      const dr = mem.draft[draftKey(cur,ei,s)] || {};
+      const ph = last && last.sets[s] ? last.sets[s] : {};
+      sets += `<div class="set ${dr.ok?'ok':''}" data-e="${ei}" data-s="${s}">
+        <div class="sn">${s+1}</div>
+        <label><input inputmode="decimal" data-f="w" value="${esc(dr.w||'')}" placeholder="${esc(ph.w||'')}"><span>lb</span></label>
+        <label><input inputmode="numeric" data-f="r" value="${esc(dr.r||'')}" placeholder="${esc(ph.r||'')}"><span>reps</span></label>
+        <button class="check" aria-label="Mark set done">✓</button>
+      </div>`;
+    }
+    const lastTxt = last ? `Last time (${new Date(last.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})}): ` +
+      last.sets.filter(s=>s.w||s.r).map(s => `${s.w||"–"}×${s.r||"–"}`).join(", ") : "No history yet";
+    html += `<div class="card" id="card${ei}">
+      <div class="chead"><div class="num">${ei+1}</div><div class="ctitle">
+        <h3>${e.n}</h3>
+        <div class="meta">${e.sets} × ${e.reps}${e.w?` · ${e.w}`:""} · rest ${ei<2?90:60}s</div>
+        ${e.tag?`<span class="tag">${e.tag}</span>`:""}
+      </div></div>
+      <div class="row-actions">
+        <button class="chip" data-how="${ei}">How-to</button>
+        <a class="chip" href="${yt(e.v)}" target="_blank" rel="noopener">▶ Video</a>
+      </div>
+      <div class="howto" id="how${ei}"><ol>${e.how.map(h=>`<li>${h}</li>`).join("")}</ol></div>
+      <div class="sets">${sets}<div class="last">${lastTxt}</div></div>
+    </div>`;
+  });
+  html += `<button class="finish" id="finishBtn">Finish Workout</button>`;
+  document.getElementById("main").innerHTML = html;
+  updateProgress();
+}
+
+function updateProgress(){
+  const d = PROGRAM[cur];
+  let total = 0, done = 0;
+  d.ex.forEach((e, ei) => {
+    let exDone = 0;
+    for(let s = 0; s < e.sets; s++){ total++; if((mem.draft[draftKey(cur,ei,s)]||{}).ok){ done++; exDone++; } }
+    const card = document.getElementById("card"+ei);
+    if(card) card.classList.toggle("done", exDone === e.sets);
+  });
+  const p = document.getElementById("prog");
+  if(p) p.style.width = (total ? done/total*100 : 0) + "%";
+}
+
+/* ---------- events ---------- */
+document.getElementById("tabs").addEventListener("click", ev => {
+  const b = ev.target.closest(".tab"); if(!b) return;
+  cur = +b.dataset.day; render(); window.scrollTo({top:0});
+});
+
+const main = document.getElementById("main");
+main.addEventListener("click", ev => {
+  const how = ev.target.closest("[data-how]");
+  if(how){ document.getElementById("how"+how.dataset.how).classList.toggle("open"); return; }
+  const chk = ev.target.closest(".check");
+  if(chk){
+    const row = chk.closest(".set"); const ei = +row.dataset.e, s = +row.dataset.s;
+    const k = draftKey(cur,ei,s); const dr = mem.draft[k] || {};
+    // fill from placeholder if empty
+    row.querySelectorAll("input").forEach(inp => { if(!inp.value && inp.placeholder){ inp.value = inp.placeholder; dr[inp.dataset.f] = inp.value; } });
+    dr.ok = !dr.ok; mem.draft[k] = dr; save();
+    row.classList.toggle("ok", dr.ok);
+    updateProgress();
+    if(dr.ok) startTimer(ei < 2 ? 90 : 60, PROGRAM[cur].ex[ei].n);
+    return;
+  }
+  if(ev.target.id === "finishBtn") finish();
+});
+main.addEventListener("input", ev => {
+  const inp = ev.target; if(inp.tagName !== "INPUT") return;
+  const row = inp.closest(".set"); const k = draftKey(cur, +row.dataset.e, +row.dataset.s);
+  const dr = mem.draft[k] || {}; dr[inp.dataset.f] = inp.value; mem.draft[k] = dr; save();
+});
+
+function finish(){
+  const d = PROGRAM[cur];
+  const ex = d.ex.map((e, ei) => ({n:e.n, sets:Array.from({length:e.sets}, (_, s) => {
+    const dr = mem.draft[draftKey(cur,ei,s)] || {}; return {w:dr.w||"", r:dr.r||"", ok:!!dr.ok};
+  })}));
+  const any = ex.some(e => e.sets.some(s => s.ok || s.w || s.r));
+  if(!any){ toast("Log at least one set first", "#ffb02c"); return; }
+  mem.history.push({date:new Date().toISOString(), day:cur, name:`${d.name}: ${d.sub}`, ex});
+  mem.lastDay = cur;
+  Object.keys(mem.draft).forEach(k => { if(k.startsWith(cur+"-")) delete mem.draft[k]; });
+  save(); stopTimer();
+  toast("Workout saved");
+  cur = nextDayIndex(); render(); window.scrollTo({top:0});
+}
+
+function toast(msg, color){
+  const t = document.getElementById("toast"); t.textContent = msg; t.style.background = color || "";
+  t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+/* ---------- rest timer ---------- */
+let tEnd = 0, tInt = null;
+const tval = document.getElementById("tval"), tlbl = document.getElementById("tlbl"), timerEl = document.getElementById("timer");
+function fmt(sec){ sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); }
+function tick(){
+  const left = (tEnd - Date.now())/1000;
+  tval.textContent = fmt(left);
+  if(left <= 0){
+    clearInterval(tInt); tInt = null;
+    timerEl.classList.remove("running"); timerEl.classList.add("zero");
+    tlbl.innerHTML = "Rest's up<br>Next set";
+    try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+    beep();
+  }
+}
+function startTimer(sec, name){
+  tEnd = Date.now() + sec*1000;
+  timerEl.classList.add("running"); timerEl.classList.remove("zero");
+  tlbl.innerHTML = "Resting<br>" + esc(name);
+  clearInterval(tInt); tInt = setInterval(tick, 250); tick();
+}
+function stopTimer(){
+  clearInterval(tInt); tInt = null; tEnd = 0;
+  timerEl.classList.remove("running","zero"); tval.textContent = "0:00";
+  tlbl.innerHTML = "Rest timer<br>Starts on ✓";
+}
+document.getElementById("tplus").onclick = () => { if(tInt){ tEnd += 15000; tick(); } else startTimer(15, "Extra rest"); };
+document.getElementById("tminus").onclick = () => { if(tInt){ tEnd -= 15000; tick(); } };
+document.getElementById("tstop").onclick = stopTimer;
+let actx = null;
+function beep(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25].forEach(off => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.2, actx.currentTime + off); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + off + .2);
+      o.start(actx.currentTime + off); o.stop(actx.currentTime + off + .2);
+    });
+  }catch(e){}
+}
+
+/* ---------- sheets ---------- */
+function openSheet(id){ document.getElementById(id).classList.add("open"); }
+document.querySelectorAll(".sheet").forEach(sh => sh.addEventListener("click", ev => {
+  if(ev.target === sh || ev.target.hasAttribute("data-close")) sh.classList.remove("open");
+}));
+document.getElementById("infoBtn").onclick = () => openSheet("infoSheet");
+document.getElementById("histBtn").onclick = () => { renderHistory(); openSheet("histSheet"); };
+function renderHistory(){
+  const el = document.getElementById("histList");
+  if(!mem.history.length){ el.innerHTML = `<p class="info">No workouts saved yet. Finish a workout and it will show up here.</p>`; return; }
+  el.innerHTML = mem.history.slice().reverse().map(h => {
+    const done = h.ex.reduce((a,e) => a + e.sets.filter(s=>s.ok).length, 0);
+    const tot = h.ex.reduce((a,e) => a + e.sets.length, 0);
+    return `<div class="hist"><b>${esc(h.name)}</b>
+      <div class="meta">${new Date(h.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${done}/${tot} sets</div>
+      <details><summary>Details</summary><ul>${h.ex.map(e => `<li>${esc(e.n)}: ${e.sets.filter(s=>s.w||s.r).map(s=>`${esc(s.w||"–")}×${esc(s.r||"–")}`).join(", ") || "skipped"}</li>`).join("")}</ul></details>
+    </div>`;
+  }).join("");
+}
+document.getElementById("clearBtn").onclick = () => {
+  const b = document.getElementById("clearBtn");
+  if(b.dataset.armed){ mem.history = []; mem.lastDay = null; save(); renderHistory(); render(); b.textContent = "Clear all history"; delete b.dataset.armed; }
+  else { b.dataset.armed = "1"; b.textContent = "Tap again to confirm"; setTimeout(() => { b.textContent = "Clear all history"; delete b.dataset.armed; }, 3000); }
+};
+
+render();
+</script>
+</body>
+</html>
